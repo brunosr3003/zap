@@ -7,7 +7,7 @@ Dois aplicativos para macOS que você controla falando, em português:
 
 ## Zap
 
-- **"ok claude"** (ou espaço): grava. Quando você para de falar, ele transcreve e **envia na hora, sem confirmar**: "ok claude, fala pra Marina que amanhã eu respondo".
+- **"ok claude"**, "oi claude", "opa claude", "e aí claude" (ou espaço): grava. Quando você para de falar, ele transcreve e **envia na hora, sem confirmar**: "ok claude, fala pra Marina que amanhã eu respondo".
 - **"pare claude"** cala a leitura em voz alta, mesmo com o som saindo pelo alto-falante.
 - "Me dá um resumo da última meia hora", "o que tem pendente?", "o que o Pedro pediu semana passada?". Ele pesquisa no histórico e lembra da conversa enquanto está aberto.
 - Mensagens picadas viram um resumo só: espera 30 s de silêncio, ou 1 min se o texto parece pela metade (no máximo 3 min).
@@ -18,8 +18,8 @@ Dois aplicativos para macOS que você controla falando, em português:
 
 - Lista o que está aberto, com o que cada sessão faz agora, a última entrega e se ela precisa de você.
 - Em cada sessão, ligue **Andamento** ou **Entregas** para ouvir os avisos.
-- **"ok sessões"**: "o que está sendo feito?", "o que foi entregue na sessão do site?", "fala pra sessão do site rodar os testes".
-- **Nova sessão** abre o Claude no Terminal, na pasta que você escolher, já com o primeiro pedido. Por voz: "ok sessões, abre uma sessão no projeto do site e pede pra revisar o login".
+- Ele atende por **Roberto** ("oi Roberto", "opa Roberto", "pare Roberto"): "o que está sendo feito?", "o que foi entregue na sessão do site?", "fala pra sessão do site rodar os testes".
+- **Nova sessão** abre o Claude no Terminal, na pasta que você escolher, já com o primeiro pedido. Por voz: "oi Roberto, abre uma sessão no projeto do site e pede pra revisar o login".
 - Em sessões já abertas, o pedido chega como recado de outra sessão, não como algo digitado por você: ela ainda pede aprovação do que precisar.
 
 ## O que precisa

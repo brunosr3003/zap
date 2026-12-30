@@ -4,7 +4,7 @@ G = lambda nome, agenda=None, grupo=0: {"nome": nome, "agenda": agenda, "grupo":
 CS = [G("Giulia Ramos | Grupo Empresa"), G("Giullia Prado"), G("Fabiana Moreira"), G("Fabrícia Souza"), G("Pedro Gabriel"), G("Pedro Martins"), G("Guilherme Rocha"), G("TI's Empresa", grupo=1), G("Maria Silva")]
 class T(unittest.TestCase):
     def test_ativa(self):
-        for t, r in {"Ok, Claude.": "", "OK Cláudio, responde a Giulia que sim": "responde a Giulia que sim", "Okay cloud, fala": "fala", "Oquei Claude!": "", "Ok, Claudia, é não": "é não"}.items(): self.assertEqual(ativacao(t), r, t)
+        for t, r in {"Ok, Claude.": "", "OK Cláudio, responde a Giulia que sim": "responde a Giulia que sim", "Okay cloud, fala": "fala", "Oquei Claude!": "", "Claude.": "", "Ok, Claudia, é não": "é não"}.items(): self.assertEqual(ativacao(t), r, t)
         for t in ("ok, pode deixar", "o Claude falou isso", "claro, ok", "", "ok clara, vamos"): self.assertIsNone(ativacao(t), t)
     def test_quem(self):
         for f, n in {"Giulia Ramos": 0, "Júlia Ramos": 0, "Fabi Moreira": 2, "Faby": 2, "Guilherme": 6, "o grupo da TI": 7, "Fabrícia": 3, "Pedro Gabriel": 4}.items():
@@ -19,8 +19,13 @@ class T(unittest.TestCase):
         self.assertEqual([(x["nome"], x["jid"], x["estado"]) for x in r], [("meu jogo", "c465c2", "busy"), ("zap", "f7baa5", "idle")])
     def test_sessoes_app(self):
         import json, os, tempfile, sessoes as s
-        for t, r in {"Ok, sessões, o que está sendo feito?": "o que está sendo feito?", "OK Sessão. Manda": "Manda", "ok claude, oi": None, "as sessões ok": None}.items(): self.assertEqual(s.ativacao(t), r, t)
-        self.assertEqual(s.interrompe("pare claude"), "pare"); self.assertEqual(s.interrompe("isso, ok sessões"), "ok"); self.assertIsNone(s.interrompe("ok claude"))
+        import zap; R, C = ROBERTO, CLAUDE
+        for t, r in {"Oi, Roberto, o que está sendo feito?": "o que está sendo feito?", "Opa Roberto.": "", "E aí, Roberto! Manda": "Manda", "Eae Roberto, oi": "oi", "Iaê, Roberto": "", "Opa, e aí, Roberto?": "", "Ok Roberto": "", "Olá, Ruberto, lista": "lista", "Bom dia, Roberto": "", "Fala, Roberto": ""}.items(): self.assertEqual(R.ativacao(t), r, t)
+        for t in ("oi claude", "o Roberto falou isso", "fala pro Roberto que sim", "Roberto, vem cá", "oi Roberta", "e o Roberto?", "ok, claude, fala pro Roberto"): self.assertIsNone(R.ativacao(t), t)
+        for t in ("Oi, Claude", "opa claude", "E aí Cláudio"): self.assertEqual(C.ativacao(t), "", t)
+        self.assertIsNone(C.ativacao("oi Roberto")); self.assertIs(zap.ativacao.__self__, R); zap.ativacao, zap.interrompe = C.ativacao, C.interrompe
+        for t in ("pare claude", "Para, Roberto!", "chega Roberto"): self.assertEqual(R.interrompe(t), "pare", t)
+        self.assertEqual(R.interrompe("reunião, oi Roberto"), "ok"); self.assertIsNone(R.interrompe("oi claude")); self.assertIsNone(R.interrompe("e aí Roberto", "ele disse e aí, Roberto"))
         import subprocess
         with tempfile.TemporaryDirectory() as d:  # o pedido chega inteiro ao claude, sem o shell interpretar nada
             os.makedirs(d + "/.local/bin"); os.makedirs(d + "/pasta 'x"); c = d + "/.local/bin/claude"

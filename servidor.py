@@ -101,7 +101,7 @@ def transcreve(p):
         forte = lambda v: float(np.sort(np.sqrt((v[:q].reshape(-1, 1600) ** 2).mean(1)))[-4])  # 4º pedaço mais alto de 0,1 s
         if forte(a) < max(0.004, 0.3 * forte(bruto)): return ""
     segs, _i = modelo.transcribe(a, language="pt", vad_filter=True, beam_size=5 if p.get("dica") else 1,
-        initial_prompt=p.get("dica") or None, hotwords="Pare, Claude. Ok, Claude." if p.get("eco") is not None else None, condition_on_previous_text=False)
+        initial_prompt=p.get("dica") or None, hotwords=("Pare, @. Ok, @." if p.get("eco") is not None else "Oi, @. E aí, @.").replace("@", p["nome"]) if p.get("nome") else None, condition_on_previous_text=False)
     return " ".join(s.text.strip() for s in segs if s.no_speech_prob < 0.8).strip()
 
 def envia(p):

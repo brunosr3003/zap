@@ -6,31 +6,34 @@ def norm(s):
     return " ".join(re.findall(r"[a-z0-9]+", s))
 
 _CLAUDE = r"(?:cl[aou]+d\w*|kl[ao]u?d\w*|glaud\w*|cloud\w*|cl[oa]d\w*)"
-_ATIVA = re.compile(rf"^\W*(?:o\W?k(?:ay|ei|ey)?|oquei|okey|hey)\W+{_CLAUDE}\b[\s,.!?:;-]*", re.I)
-
 def sem_acento(s):
     """Tira acento sem mudar o tamanho do texto, para poder cortar o original."""
     return "".join(unicodedata.normalize("NFD", c)[0] for c in s)
 
-def ativacao(t):
-    """None se não chamou; senão, o que veio depois do 'ok claude'."""
-    t = unicodedata.normalize("NFC", t or "")
-    m = _ATIVA.match(sem_acento(t))
-    return t[m.end():].strip() if m else None
-
-_PARE = re.compile(rf"\b(?:par[aeo]u?|parar|chega|cala|calado|quieto|silencio|pera|espera)\W+(?:a boca\W+)?{_CLAUDE}\b", re.I)
-_OK_MEIO = re.compile(rf"\b(?:o\W?k(?:ay|ei|ey)?|oquei|okey)\W+{_CLAUDE}\b", re.I)
 def terminou(agora, inicio, ultima, falta=False):
     """A pessoa parou de escrever? 30 s de silêncio; 1 min se o que chegou parece pela metade; nunca segura mais de 3 min."""
     return agora - ultima >= (60 if falta else 30) or agora - inicio >= 180
 
 _SO_PARE = re.compile(r"\b(?:pare|parar|chega|cala|calado|silencio)\b", re.I)  # "para" sozinho não: é comum demais
-def interrompe(t, dizendo=""):
-    """O que se ouviu por cima da fala do programa: 'pare', 'ok' ou None. Ignora o que o próprio programa está dizendo."""
-    t, d = sem_acento(unicodedata.normalize("NFC", t or "")), sem_acento(unicodedata.normalize("NFC", dizendo or ""))
-    for r, nome in ((_OK_MEIO, "ok"), (_PARE, "pare"), (_SO_PARE, "pare")):
-        if r.search(t) and not r.search(d): return nome
-    return None
+_ROBERTO = r"(?:r[ou]bert(?:o|e)?|h[ou]berto)"
+_OI = r"(?:o\W?k(?:ay|ei|ey)?|oquei|okey|oi+e?|ol[aá]|opa+|epa|e+\W?a[eií]+|iae|ei+|hey|ow|fala(?:\s+a[ií])?|salve|al[oô]|bom dia|boa tarde|boa noite)"
+
+class Chamada:
+    """Reconhece quando chamam o programa pelo nome: "ok claude", "oi roberto", "opa, e aí roberto"."""
+    def __init__(self, nome, sozinho=False):  # sozinho: basta dizer o nome e mais nada
+        self.ativa = re.compile(rf"^\W*(?:{_OI}\W+){{1,3}}{nome}\b[\s,.!?:;-]*" + (rf"|^\W*{nome}\W*$" if sozinho else ""), re.I); self.meio = re.compile(rf"\b{_OI}\W+{nome}\b", re.I)
+        self.pare = re.compile(rf"\b(?:par[aeo]u?|parar|chega|cala|calado|quieto|silencio|pera|espera)\W+(?:a boca\W+)?(?:{_CLAUDE}|{_ROBERTO})\b", re.I)
+    def ativacao(self, t):
+        """None se não chamou; senão, o que veio depois do nome."""
+        t = unicodedata.normalize("NFC", t or ""); m = self.ativa.match(sem_acento(t)); return t[m.end():].strip() if m else None
+    def interrompe(self, t, dizendo=""):
+        """O que se ouviu por cima da fala do programa: 'pare', 'ok' ou None. Ignora o que o próprio programa está dizendo."""
+        t, d = sem_acento(unicodedata.normalize("NFC", t or "")), sem_acento(unicodedata.normalize("NFC", dizendo or ""))
+        for r, nome in ((self.pare, "pare"), (self.meio, "ok"), (_SO_PARE, "pare")):
+            if r.search(t) and not r.search(d): return nome
+        return None
+CLAUDE, ROBERTO = Chamada(_CLAUDE, True), Chamada(_ROBERTO)
+ativacao, interrompe = CLAUDE.ativacao, CLAUDE.interrompe
 
 def cancelou(t): return bool(re.match(r"^(nao |n )?(cancela\w*|deixa pra la|esquece|para tudo)\b", norm(t))) and len(norm(t).split()) <= 4
 

@@ -10,6 +10,7 @@ SECO = "--teste" in sys.argv            # faz tudo, menos enviar
 SEM_MIC = "--sem-mic" in sys.argv
 JANELA = "--janela" in sys.argv        # interface visual (Zap.app) no lugar do terminal
 C = dict(z="\x1b[0m", n="\x1b[1m", f="\x1b[2m", v="\x1b[31m", g="\x1b[32m", a="\x1b[33m", c="\x1b[36m")
+CHAMO = "Claude"  # nome pelo qual este programa atende
 def versao(): return max(os.path.getmtime(os.path.join(AQUI, x)) for x in os.listdir(AQUI) if x.endswith((".py", ".html")))
 VERSAO = versao()
 eventos = queue.Queue(); acorda_r, acorda_w = os.pipe(); os.set_blocking(acorda_w, False)
@@ -477,7 +478,7 @@ class App:
             self.ouvido.limpa(); self.eco = (self.eco + pcm)[-96000:]; self.eco_n += len(pcm) // 2; agora = time.time()
             if not self.eco_ocup and len(self.eco) >= 25600 and agora >= self.eco_vez:
                 self.eco_ocup = True; self.eco_vez = agora + 0.3; d = self.eco; ref = self.ref; fim = self.eco_n  # conta pelo som recebido: com o Mac carregado o relógio engana
-                fundo("eco", lambda: srv("transcreve", pcm=base64.b64encode(d).decode(), eco=fim, ref=ref))
+                fundo("eco", lambda: srv("transcreve", pcm=base64.b64encode(d).decode(), eco=fim, ref=ref, nome=CHAMO))
             return
         if self.ocupado or self.falando or self.preparando or self.prontas or self.falas or time.time() < self.surdo: self.ouvido.limpa(); return  # não escuta enquanto pensa
         for ev, d in self.ouvido.alimenta(pcm):
@@ -486,7 +487,7 @@ class App:
                 else: self.fita.append(d); self.prazo = time.time() + 1.3
             elif ev == "fim" and not self.checando and 0.5 < len(d) / 32000 < 60:
                 self.checando = True; self.guardado = d; self.durante = []; self.rabo = []
-                fundo("chamou", lambda d=d: srv("transcreve", pcm=base64.b64encode(d[:192000]).decode()))
+                fundo("chamou", lambda d=d: srv("transcreve", pcm=base64.b64encode(d[:192000]).decode(), nome=CHAMO))
             elif ev == "fim" and self.checando: self.durante.append(d)
     def ouviu_eco(self, t):
         self.eco_ocup = False; o = interrompe(t, self.dizendo) if self.falando else None

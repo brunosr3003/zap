@@ -1,4 +1,4 @@
-"""Sessões: mostra as sessões do Claude abertas neste Mac, lê em voz alta o andamento e o que foi entregue, e manda pedidos por voz ("ok sessões")."""
+"""Sessões: mostra as sessões do Claude abertas neste Mac, lê em voz alta o andamento e o que foi entregue, e manda pedidos por voz ("oi Roberto")."""
 import collections, glob, json, os, re, shlex, subprocess, sys, tempfile, time
 os.environ.setdefault("ZAP_ESTADO", os.path.expanduser("~/.local/state/sessoes"))
 import nucleo, zap
@@ -8,15 +8,7 @@ from nucleo import candidatos, foi_dito, norm
 CLAUDE = os.environ.get("SESSOES_CLAUDE") or os.path.expanduser("~/.claude")
 MARCAS = os.path.join(zap.ESTADO, "marcas.json")
 A_CADA = 180  # segundos entre dois avisos de andamento da mesma sessão
-CHAMA = re.compile(r"^\W*(?:o\W?k(?:ay|ei|ey)?|oquei|okey)\W+(?:sess(?:ão|ao|ões|oes)|seções|secoes|seção|sesões)\b[\W]*", re.I)
-
-def ativacao(t):
-    m = CHAMA.match(t or ""); return t[m.end():].strip() if m else None
-_ig = nucleo.interrompe
-def interrompe(t, dizendo=""):
-    if re.search(CHAMA.pattern.replace("^", "", 1), t or "", re.I) and not re.search(CHAMA.pattern.replace("^", "", 1), dizendo, re.I): return "ok"
-    return "pare" if _ig(t, dizendo) == "pare" else None
-zap.ativacao, zap.interrompe = ativacao, interrompe
+zap.ativacao, zap.interrompe, zap.CHAMO = nucleo.ROBERTO.ativacao, nucleo.ROBERTO.interrompe, "Roberto"
 
 S_FEITO = nomeia("Você acompanha sessões do Claude Code para @QUEM, que ouve o resumo em voz alta e não está olhando a tela. Recebe o trecho recente de UMA sessão: pedidos dele, falas do Claude e ações.\n"
     "'agora' = o que está sendo feito neste momento, até 15 palavras. 'entregue' = o que ficou PRONTO em resposta ao último pedido, até 35 palavras, com o resultado concreto (e o que falhou ou ficou de fora, se houver); vazio se nada ficou pronto. "
@@ -122,7 +114,7 @@ class Central(App):
     def salva(self): pass
     def prepara(self):
         if self.mic: zap.srv("aquece")
-    def dicas(self): return "Ok sessões, " + ", ".join(s["nome"] for s in self.ss.values()) + "."
+    def dicas(self): return "Oi Roberto, " + ", ".join(s["nome"] for s in self.ss.values()) + "."
     def salva_marcas(self):
         t = MARCAS + ".tmp"; json.dump(self.marcas, open(t, "w")); os.replace(t, MARCAS)
     def marca(self, i, k, v):

@@ -56,7 +56,7 @@ function rodape(){const u=E.registro[E.registro.length-1],T=$('tit'),D=$('det'),
  if(E.modo==='gravando'){T.textContent=E.alvo?'Gravando para '+curto(E.alvo):'Gravando';D.textContent='Quando você parar de falar, eu envio.';return}
  if(E.ocupado){T.textContent=E.passo||'Pensando';D.textContent=u&&u.tipo==='voce'?u.texto:'';return}
  if(u){const[c,t]=R[u.tipo];T.className=c;T.textContent=u.tipo==='nota'?u.texto:typeof t==='function'?t(curto(u.nome)):t;D.textContent=u.tipo==='nota'?'':u.texto;if(E.mic&&u.tipo!=='erro'&&!D.textContent)D.textContent='Diga “ok claude” para falar de novo.';return}
- T.textContent=E.mic?'Diga “ok claude” ou aperte espaço':'Microfone desligado';D.textContent=E.mic?'Por exemplo: “fala pra Marina Ramos que amanhã eu respondo”.':'Ligue ali em cima para responder falando.'}
+ T.textContent=E.mic?'Diga “oi claude” ou aperte espaço':'Microfone desligado';D.textContent=E.mic?'Por exemplo: “fala pra Marina Ramos que amanhã eu respondo”.':'Ligue ali em cima para responder falando.'}
 function pinta(e){E=e;document.body.classList.toggle('grav',e.modo==='gravando');$('bola').style.setProperty('--n',e.nivel);
  if(mudou('c',[e.conectado,e.resumindo,e.falando,e.juntando]))$('con').textContent=!e.conectado?'Sem conexão, tentando':e.falando?'Lendo em voz alta':e.resumindo?'Resumindo':(e.juntando||[]).length?'Esperando '+e.juntando.join(', ')+' terminar':'Conectado';
  $('nova').hidden=!e.nova;if(mudou('b',[e.mic,e.voz,e.teste,e.modo,e.ocupado])){$('mic').setAttribute('aria-pressed',e.mic);$('voz').setAttribute('aria-pressed',e.voz);$('teste').hidden=!e.teste;$('bola').disabled=!e.mic||e.ocupado;$('bola').setAttribute('aria-label',e.modo==='gravando'?'Terminar e enviar':'Gravar')}
