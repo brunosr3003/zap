@@ -18,21 +18,25 @@ _SO_PARE = re.compile(r"\b(?:pare|parar|chega|cala|calado|silencio)\b", re.I)  #
 _ROBERTO = r"(?:r[ou]bert(?:o|e)?|h[ou]berto)"
 _OI = r"(?:o\W?k(?:ay|ei|ey)?|oquei|okey|oi+e?|ol[aá]|opa+|epa|e+\W?a[eií]+|iae|ei+|hey|ow|fala(?:\s+a[ií])?|salve|al[oô]|bom dia|boa tarde|boa noite)"
 
+# "o roberto" também chama, mas não quando é alguém falando dele: "o roberto falou isso"
+_DELE = r"(?!\s+(?:falou|fala que|disse|diz|pediu|mandou|respondeu|perguntou|fez|foi|era|e|ta|esta|estava|tava|vai|ia|tem|tinha|quer|queria|sabe|que|nao|ja|veio|vem|saiu|chegou|ficou|do|da|de)\b)"
+
 class Chamada:
     """Reconhece quando chamam o programa pelo nome: "ok claude", "oi roberto", "opa, e aí roberto"."""
-    def __init__(self, nome, sozinho=False):  # sozinho: basta dizer o nome e mais nada
+    def __init__(self, nome, sozinho=False, com_o=False):  # sozinho: basta dizer o nome e mais nada; com_o: "o roberto" chama
         self.ativa = re.compile(rf"^\W*(?:{_OI}\W+){{1,3}}{nome}\b[\s,.!?:;-]*" + (rf"|^\W*{nome}\W*$" if sozinho else ""), re.I); self.meio = re.compile(rf"\b{_OI}\W+{nome}\b", re.I)
+        self.o = re.compile(rf"^\W*(?:o|oh|ou)\W+{nome}\b{_DELE}[\s,.!?:;-]*", re.I) if com_o else None; self.diz_o = re.compile(rf"\b(?:o|oh|ou)\W+{nome}\b", re.I)
         self.pare = re.compile(rf"\b(?:par[aeo]u?|parar|chega|cala|calado|quieto|silencio|pera|espera)\W+(?:a boca\W+)?(?:{_CLAUDE}|{_ROBERTO})\b", re.I)
     def ativacao(self, t):
         """None se não chamou; senão, o que veio depois do nome."""
-        t = unicodedata.normalize("NFC", t or ""); m = self.ativa.match(sem_acento(t)); return t[m.end():].strip() if m else None
+        t = unicodedata.normalize("NFC", t or ""); s = sem_acento(t); m = self.ativa.match(s) or (self.o and self.o.match(s)); return t[m.end():].strip() if m else None
     def interrompe(self, t, dizendo=""):
         """O que se ouviu por cima da fala do programa: 'pare', 'ok' ou None. Ignora o que o próprio programa está dizendo."""
         t, d = sem_acento(unicodedata.normalize("NFC", t or "")), sem_acento(unicodedata.normalize("NFC", dizendo or ""))
         for r, nome in ((self.pare, "pare"), (self.meio, "ok"), (_SO_PARE, "pare")):
             if r.search(t) and not r.search(d): return nome
-        return None
-CLAUDE, ROBERTO = Chamada(_CLAUDE, True), Chamada(_ROBERTO)
+        return "ok" if self.o and self.o.match(t) and not self.diz_o.search(d) else None
+CLAUDE, ROBERTO = Chamada(_CLAUDE, True), Chamada(_ROBERTO, True, True)
 ativacao, interrompe = CLAUDE.ativacao, CLAUDE.interrompe
 
 def cancelou(t): return bool(re.match(r"^(nao |n )?(cancela\w*|deixa pra la|esquece|para tudo)\b", norm(t))) and len(norm(t).split()) <= 4

@@ -18,7 +18,7 @@ Dois aplicativos para macOS que você controla falando, em português:
 
 - Lista o que está aberto, com o que cada sessão faz agora, a última entrega e se ela precisa de você.
 - Em cada sessão, ligue **Andamento** ou **Entregas** para ouvir os avisos.
-- Ele atende por **Roberto** ("oi Roberto", "opa Roberto", "pare Roberto"): "o que está sendo feito?", "o que foi entregue na sessão do site?", "fala pra sessão do site rodar os testes".
+- Ele atende por **Roberto** ("oi Roberto", "o Roberto", "opa Roberto", "pare Roberto"): "o que está sendo feito?", "o que foi entregue na sessão do site?", "fala pra sessão do site rodar os testes".
 - **Nova sessão** abre o Claude no Terminal, na pasta que você escolher, já com o primeiro pedido. Por voz: "oi Roberto, abre uma sessão no projeto do site e pede pra revisar o login".
 - Em sessões já abertas, o pedido chega como recado de outra sessão, não como algo digitado por você: ela ainda pede aprovação do que precisar.
 

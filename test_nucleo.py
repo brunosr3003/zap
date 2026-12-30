@@ -20,8 +20,9 @@ class T(unittest.TestCase):
     def test_sessoes_app(self):
         import json, os, tempfile, sessoes as s
         import zap; R, C = ROBERTO, CLAUDE
-        for t, r in {"Oi, Roberto, o que está sendo feito?": "o que está sendo feito?", "Opa Roberto.": "", "E aí, Roberto! Manda": "Manda", "Eae Roberto, oi": "oi", "Iaê, Roberto": "", "Opa, e aí, Roberto?": "", "Ok Roberto": "", "Olá, Ruberto, lista": "lista", "Bom dia, Roberto": "", "Fala, Roberto": ""}.items(): self.assertEqual(R.ativacao(t), r, t)
-        for t in ("oi claude", "o Roberto falou isso", "fala pro Roberto que sim", "Roberto, vem cá", "oi Roberta", "e o Roberto?", "ok, claude, fala pro Roberto"): self.assertIsNone(R.ativacao(t), t)
+        for t, r in {"Oi, Roberto, o que está sendo feito?": "o que está sendo feito?", "Opa Roberto.": "", "E aí, Roberto! Manda": "Manda", "Eae Roberto, oi": "oi", "Iaê, Roberto": "", "Opa, e aí, Roberto?": "", "Ok Roberto": "", "Olá, Ruberto, lista": "lista", "Bom dia, Roberto": "", "Fala, Roberto": "", "Roberto.": "", "O Roberto": "", "Ô, Roberto, o que está sendo feito?": "o que está sendo feito?", "o Roberto abre uma sessão": "abre uma sessão", "Ou Roberto.": "", "O Roberto, vai na sessão do site": "vai na sessão do site"}.items(): self.assertEqual(R.ativacao(t), r, t)
+        self.assertEqual(R.interrompe("o Roberto"), "ok"); self.assertIsNone(R.interrompe("o Roberto", "pergunte: o Roberto")); self.assertIsNone(R.interrompe("o Roberto falou isso")); self.assertIsNone(C.ativacao("o Claude, oi"))
+        for t in ("oi claude", "o Roberto falou isso", "O Roberto está aqui", "o Roberto é bom", "acho que o Roberto foi", "fala pro Roberto que sim", "Roberto, vem cá", "oi Roberta", "e o Roberto?", "ok, claude, fala pro Roberto"): self.assertIsNone(R.ativacao(t), t)
         for t in ("Oi, Claude", "opa claude", "E aí Cláudio"): self.assertEqual(C.ativacao(t), "", t)
         self.assertIsNone(C.ativacao("oi Roberto")); self.assertIs(zap.ativacao.__self__, R); zap.ativacao, zap.interrompe = C.ativacao, C.interrompe
         for t in ("pare claude", "Para, Roberto!", "chega Roberto"): self.assertEqual(R.interrompe(t), "pare", t)
