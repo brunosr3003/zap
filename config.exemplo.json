@@ -1,0 +1,10 @@
+{
+  "nome": "Ana",
+  "papel": "gerente de projetos",
+  "servidor": "usuario@meu-servidor",
+  "python": "~/whatsapp/.venv/bin/python",
+  "banco": "~/whatsapp/whatsapp.db",
+  "api": "http://127.0.0.1:3710/api/_enviar",
+  "api_env": "~/whatsapp/.env",
+  "api_token": "API_TOKEN"
+}
